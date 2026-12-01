@@ -9,7 +9,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import team.creative.creativecore.common.util.math.base.Facing;
 import team.creative.littletiles.client.render.cache.build.RenderingThread.RemovedBlockEntityException;
-import team.creative.littletiles.client.render.cache.build.RenderingThread.RenderingBlockedException;
 import team.creative.littletiles.client.render.cache.build.RenderingThread.RenderingException;
 import team.creative.littletiles.client.render.cache.pipeline.LittleRenderPipelineType;
 import team.creative.littletiles.client.render.mc.RenderChunkExtender;
@@ -43,8 +42,6 @@ public class RenderingBlockContext {
     public void checkLoaded() throws RenderingException {
         if (be.getLevel() == null || !be.hasLoaded())
             throw new RenderingException("BlockEntity is not loaded yet");
-        if (be.render.isBlocked())
-            throw new RenderingBlockedException();
     }
     
     public void beforeBuilding() {

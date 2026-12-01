@@ -81,13 +81,18 @@ public class RenderingThread extends Thread {
             initThreads(LittleTiles.CONFIG.rendering.renderingThreadCount);
         
         if (be.isRenderingEmpty()) {
-            int index = be.render.startBuildingCache();
-            synchronized (be.render) {
-                be.render.eraseBoxCache();
-                be.render.setBuffersEmpty();
+            try {
+                int index = be.render.startBuildingCache();
+                synchronized (be.render) {
+                    be.render.eraseBoxCache();
+                    be.render.setBuffersEmpty();
+                }
+                if (!be.render.finishBuildingCache(index, EMPTY_HOLDERS, CURRENT_RENDERING_INDEX, true))
+                    return queue(be, hasPos, pos);
+            } catch (RenderingBlockedException e) {
+                QUEUE.queue(be, hasPos, pos); // Adding block to queue instead
             }
-            if (!be.render.finishBuildingCache(index, EMPTY_HOLDERS, CURRENT_RENDERING_INDEX, true))
-                return queue(be, hasPos, pos);
+            
             return false;
         }
         

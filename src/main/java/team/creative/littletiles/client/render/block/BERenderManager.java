@@ -21,6 +21,7 @@ import team.creative.littletiles.client.render.cache.IBlockBufferCache;
 import team.creative.littletiles.client.render.cache.buffer.BufferCache;
 import team.creative.littletiles.client.render.cache.build.RenderingBlockContext;
 import team.creative.littletiles.client.render.cache.build.RenderingThread;
+import team.creative.littletiles.client.render.cache.build.RenderingThread.RenderingBlockedException;
 import team.creative.littletiles.client.render.tile.LittleRenderBox;
 import team.creative.littletiles.common.block.entity.BETiles;
 import team.creative.littletiles.common.block.little.tile.LittleTile;
@@ -176,13 +177,16 @@ public class BERenderManager {
         }
     }
     
-    public int startBuildingCache() {
+    public int startBuildingCache() throws RenderingBlockedException {
         synchronized (this) {
+            if (blocked.getAndIncrement() > 0) {
+                blocked.decrementAndGet(); // Make sure the increase is reset because blocking never worked
+                throw new RenderingBlockedException();
+            }
             if (eraseBoxCache) {
                 boxCache = null;
                 eraseBoxCache = false;
             }
-            blocked.incrementAndGet();
             return requestedIndex;
         }
         
