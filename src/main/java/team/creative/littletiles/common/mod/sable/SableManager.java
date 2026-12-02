@@ -70,6 +70,13 @@ public class SableManager {
     }
     
     @OnlyIn(Dist.CLIENT)
+    public static boolean isChunkBuildDynamic() {
+        if (INSTALLED)
+            return SableInteractor.isChunkBuildDynamic();
+        return false;
+    }
+
+    @OnlyIn(Dist.CLIENT)
     public static VertexConsumer wrap(VertexConsumer consumer) {
         if (INSTALLED)
             return SableInteractor.wrap(consumer);

@@ -33,7 +33,6 @@ import team.creative.creativecore.mixin.ForgeModelBlockRendererAccessor;
 import team.creative.littletiles.api.client.IFakeRenderingBlock;
 import team.creative.littletiles.client.mod.iris.IrisManager;
 import team.creative.littletiles.client.mod.sable.SableLightingView;
-import team.creative.littletiles.client.mod.sodium.SodiumManager;
 import team.creative.littletiles.client.render.cache.buffer.BufferCache;
 import team.creative.littletiles.client.render.cache.buffer.BufferHolder;
 import team.creative.littletiles.client.render.cache.build.RenderingBlockContext;
@@ -71,7 +70,7 @@ public class LittleRenderPipelineForge extends LittleRenderPipeline {
         
         BlockPos pos = data.be.getBlockPos();
         // LT animations use LT's shader and must retain their baked directional shade.
-        boolean dynamicShade = !(data.be.getLevel() instanceof LittleAnimationLevel) && SableManager.isDynamic(data.be.getLevel(), pos) && !SodiumManager.installed();
+        boolean dynamicShade = !(data.be.getLevel() instanceof LittleAnimationLevel) && SableManager.isDynamic(data.be.getLevel(), pos);
         if (dynamicShade)
             renderLevel = new SableLightingView(renderLevel);
         
