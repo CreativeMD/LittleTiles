@@ -38,6 +38,13 @@ public class LittleQuadView implements QuadView {
             vertices[j].x = SodiumInteractor.unpackPositionX(hi, lo);
             vertices[j].y = SodiumInteractor.unpackPositionY(hi, lo);
             vertices[j].z = SodiumInteractor.unpackPositionZ(hi, lo);
+            vertices[j].color = MemoryUtil.memGetInt(ptr + posPtrOffset + 8);
+            vertices[j].ao = 1; // AO is already applied to the packed color.
+            int texture = MemoryUtil.memGetInt(ptr + posPtrOffset + 12);
+            vertices[j].u = ((texture & 0x7FFF) + ((texture >>> 15) & 1) * 2 - 1) / 32768F;
+            vertices[j].v = (((texture >>> 16) & 0x7FFF) + (texture >>> 31) * 2 - 1) / 32768F;
+            int light = MemoryUtil.memGetInt(ptr + posPtrOffset + 16);
+            vertices[j].light = (light & 0xFF) | ((light & 0xFF00) << 8);
             ptr += stride;
         }
         nominalFace = SodiumInteractor.toDirection(facing);
