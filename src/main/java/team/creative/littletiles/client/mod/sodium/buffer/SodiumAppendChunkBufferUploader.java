@@ -55,8 +55,8 @@ public class SodiumAppendChunkBufferUploader implements SodiumBufferUploader {
             buffers[facing].position(originalLength);
             
             currentOffset += extraLengthFacing[facing];
-            ranges[facing << 1] = newLength / stride;
-            ranges[(facing << 1) + 1] = facing;
+            ranges[i << 1] = newLength / stride;
+            ranges[(i << 1) + 1] = facing;
             
             pointerOffset += originalLength;
         }

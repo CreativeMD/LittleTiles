@@ -45,9 +45,9 @@ public class LevelTransition {
     
     private SectionAdditional getOrCreateSection(RenderingLevelHandler origin, Level originLevel, BlockPos pos) {
         long section = SectionPos.asLong(pos);
+        origin.getRenderChunk(originLevel, section).backToRAM(); // Make sure data is available
         var s = sections.get(section);
         if (s == null) {
-            origin.getRenderChunk(originLevel, section).backToRAM(); // Make sure data is available
             sections.put(section, s = new SectionAdditional(target.getRenderChunk(targetLevel, section), SectionPos.of(pos)));
         }
         return s;
