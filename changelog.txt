@@ -1,3 +1,9 @@
+1.6.0-pre244
+Fixed recovering render data not working correctly with sodium (made by DraGonFiirE)
+Fixed missing geometry when doors transition back to blocks (made by DraGonFiirE)
+Fixed sodium rendering issue with translucent blocks (made by DraGonFiirE)
+Fixed random crash when using F3 + A
+
 1.6.0-pre243
 Fixed Sable sublevel shading using SableLightingView (made by DraGonFiirE)
 Fixed rendering of block could start even though it is blocked already
