@@ -258,23 +258,23 @@ public class RenderingThread extends Thread {
                     throw new InterruptedException();
             }
         } catch (InterruptedException e) {} finally {
-            for (int i = 0; i < pipelines.length; i++)
-                if (pipelines[i] != null) {
-                    pipelines[i].release();
-                    pipelines[i] = null;
-                }
+            synchronized (this) {
+                for (int i = 0; i < pipelines.length; i++)
+                    if (pipelines[i] != null) {
+                        pipelines[i].release();
+                        pipelines[i] = null;
+                    }
+            }
         }
     }
     
-    public void stopImmediately() {
-        synchronized (RenderingThread.class) {
-            interrupt();
-            for (int i = 0; i < pipelines.length; i++)
-                if (pipelines[i] != null) {
-                    pipelines[i].release();
-                    pipelines[i] = null;
-                }
-        }
+    public synchronized void stopImmediately() {
+        interrupt();
+        for (int i = 0; i < pipelines.length; i++)
+            if (pipelines[i] != null) {
+                pipelines[i].release();
+                pipelines[i] = null;
+            }
     }
     
     public void finishWithError(RenderingBlockContext data) {
