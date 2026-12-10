@@ -175,7 +175,8 @@ public class GuiBlueprintSelection extends GuiConfigure {
             nbt.putBoolean("remember_structure", selection.rememberStructure());
             
             LittleGrid minRequired = result.minGrid(selection.includeLT(), selection.includeCB());
-            LittleGrid selected = LittleGrid.gridByIndex(LittleGrid.gridCount() - 1 - ((GuiArraySlider) get("scale")).getIntValue());
+            GuiArraySlider slider = get("scale");
+            LittleGrid selected = LittleGrid.get(1 << (slider.values.length - 1 - slider.getIntValue()));
             if (minRequired != selected) {
                 nbt.putInt("grid", minRequired.count);
                 nbt.putInt("aimedGrid", selected.count);
@@ -198,9 +199,11 @@ public class GuiBlueprintSelection extends GuiConfigure {
             LittleGrid minRequired = result.minGrid(includeLT, includeCB);
             String value = slider.get();
             
-            String[] values = new String[LittleGrid.gridCount()];
-            for (LittleGrid context : LittleGrid.grids())
+            String[] values = new String[Math.max(LittleGrid.gridCount(), minRequired.getIndex() + 1)];
+            for (int i = 0; i < values.length; i++) {
+                LittleGrid context = LittleGrid.get(1 << i);
                 values[values.length - 1 - context.getIndex()] = minRequired.count + ":" + context.count + " x" + (context.pixelLength / minRequired.pixelLength) + "";
+            }
             slider.setValues(values);
             if (ArrayUtils.contains(values, value))
                 slider.select(value);

@@ -70,9 +70,9 @@ public class LittleGrid {
             MAX_INDEX++;
         MAX = GRIDS.get(MAX_INDEX);
         UNMODFIABLE_GRIDS = Collections.unmodifiableList(GRIDS.subList(0, MAX_INDEX + 1));
-        UNMODFIABLE_NAMES = Collections.unmodifiableList(NAMES);
+        UNMODFIABLE_NAMES = Collections.unmodifiableList(NAMES.subList(0, MAX_INDEX + 1));
         
-        STANDARD_TEXTMAP = new TextMapBuilder<LittleGrid>().addComponent(GRIDS, x -> Component.literal("" + x.count));
+        STANDARD_TEXTMAP = new TextMapBuilder<LittleGrid>().addComponent(UNMODFIABLE_GRIDS, x -> Component.literal("" + x.count));
     }
     
     public static Iterable<LittleGrid> grids() {
