@@ -1,3 +1,11 @@
+1.6.0-pre245
+Added cycle through shapes chisel, hammer and paint_brush
+Added config for shapes to cycle through
+Added feature to reverse cycle when using second mode
+Added changing input to animations
+Fixed grid limits and blueprint selection for higher-grid tiles (made by DraGonFiirE)
+Fixed LT translucent tiles becoming invisible when Sodium’s Block Transparency setting is set to Safe or Unlimited (made by DraGonFiirE)
+
 1.6.0-pre244
 Fixed recovering render data not working correctly with sodium (made by DraGonFiirE)
 Fixed missing geometry when doors transition back to blocks (made by DraGonFiirE)
