@@ -51,6 +51,9 @@ public class LittleConfigRendering implements ICreativeConfig {
     @CreativeConfig
     public double wrenchInfoRefresh = 1;
     
+    @CreativeConfig
+    public boolean extraConnectedTexturesCheck = false;
+    
     @Override
     public void configured(Side side) {
         if (side.isClient())

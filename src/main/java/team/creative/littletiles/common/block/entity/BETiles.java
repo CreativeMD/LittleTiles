@@ -758,6 +758,16 @@ public class BETiles extends BlockEntityCreative implements IGridBased, ILittleB
         tiles.fillUsedIds(usedIds);
     }
     
+    public boolean hasBlockStateAtEdge(Facing facing, BlockState queryState) {
+        int value = facing.positive ? getGrid().count : 0;
+        for (Pair<IParentCollection, LittleTile> pair : allTiles())
+            if (pair.value.getState().getBlock() == queryState.getBlock())
+                for (LittleBox box : pair.value)
+                    if (box.get(facing) == value)
+                        return true;
+        return false;
+    }
+    
     public class BlockEntityInteractor {
         
         public Iterable<ParentCollection> groups() {

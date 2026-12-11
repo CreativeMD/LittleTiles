@@ -887,9 +887,20 @@ public class BlockTile extends BaseEntityBlock implements LittlePhysicBlock, Sim
         
         BETiles be = loadBE(level, pos);
         if (be != null)
-            for (Pair<IParentCollection, LittleTile> pair : be.allTiles())
-                if (pair.value.getState().getBlock() == queryState.getBlock())
-                    return queryState;
+            if (LittleTiles.CONFIG.rendering.extraConnectedTexturesCheck) {
+                Facing facing = Facing.direction(queryPos, pos);
+                if (be.hasBlockStateAtEdge(facing, queryState)) {
+                    BETiles other = loadBE(level, queryPos);
+                    if (other == null || other.hasBlockStateAtEdge(facing.opposite(), queryState))
+                        return queryState;
+                    return state;
+                }
+            } else
+                for (Pair<IParentCollection, LittleTile> pair : be.allTiles())
+                    if (pair.value.getState().getBlock() == queryState.getBlock()) {
+                        return queryState;
+                        
+                    }
         return state;
     }
     
