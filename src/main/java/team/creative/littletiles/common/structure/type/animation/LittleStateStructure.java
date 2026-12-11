@@ -41,6 +41,7 @@ import team.creative.littletiles.common.structure.exception.NotEnoughSpaceForStr
 import team.creative.littletiles.common.structure.exception.NotYetConnectedException;
 import team.creative.littletiles.common.structure.relative.StructureAbsolute;
 import team.creative.littletiles.common.structure.relative.StructureRelative;
+import team.creative.littletiles.common.structure.signal.SignalState;
 import team.creative.littletiles.common.structure.signal.logic.SignalMode;
 
 public abstract class LittleStateStructure<T extends AnimationState> extends LittleStructure implements AnimationContext {
@@ -102,6 +103,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
             structure.timeline = timeline;
             structure.timeline.start(states.get(start), states.get(end), this::createEmptyCurve);
             structure.physical = new PhysicalState();
+            structure.getInput(0).updateState(SignalState.TRUE);
             
             LittleTiles.NETWORK.sendToClient(new StructureStartAnimationPacket(structure.getStructureLocation(), structure.timeline.copy()), structure.getStructureLevel(),
                 structure.getStructurePos()); // Needs to send a copy, because before the packet is send the timeline might have ticked already, causing skipped ticks on client side
@@ -162,6 +164,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
         timeline = null;
         physical = null;
         T state = current();
+        getInput(0).updateState(SignalState.FALSE);
         if (!shouldStayAnimatedAfterTransitionEnd() && !stayAnimated && state.shouldGoBackToBlockform() && state.isAligned())
             try {
                 changeToBlockForm();
@@ -334,6 +337,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
             super(id, structureClass, factory, attribute);
             addOutput("state", bandwidth, mode);
             addOutput("locked", 1, SignalMode.TOGGLE);
+            addInput("changing", 1);
         }
         
     }
