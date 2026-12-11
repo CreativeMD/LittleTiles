@@ -19,6 +19,7 @@ import team.creative.creativecore.common.gui.control.simple.GuiLabel;
 import team.creative.littletiles.LittleTiles;
 import team.creative.littletiles.client.LittleTilesClient;
 import team.creative.littletiles.client.render.overlay.OverlayRenderer.OverlayGuiLayer;
+import team.creative.littletiles.client.render.overlay.PreviewRenderer;
 import team.creative.littletiles.client.tool.LittleTool;
 import team.creative.littletiles.client.tool.mode.BuildingModeTopBar.BuildingModeInfo;
 import team.creative.littletiles.common.grid.LittleGrid;
@@ -60,7 +61,7 @@ public class BuildingModeGridScroll extends BuildingModeFeature implements ICrea
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int action, int modifiers) {
+    public boolean keyPressed(PreviewRenderer renderer, int keyCode, int scanCode, int action, int modifiers) {
         if (active && this.key.matches(keyCode)) {
             if (action == InputConstants.PRESS)
                 keyDown = true;

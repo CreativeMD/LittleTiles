@@ -15,6 +15,7 @@ import team.creative.creativecore.common.gui.GuiParent;
 import team.creative.creativecore.common.gui.control.simple.GuiLabel;
 import team.creative.creativecore.common.util.registry.ICreativeRegistry;
 import team.creative.littletiles.client.render.overlay.OverlayRenderer.OverlayGuiLayer;
+import team.creative.littletiles.client.render.overlay.PreviewRenderer;
 import team.creative.littletiles.client.tool.LittleTool;
 import team.creative.littletiles.client.tool.mode.BuildingModeTopBar.BuildingModeInfo;
 
@@ -64,18 +65,18 @@ public class BuildingModeCycle<T> extends BuildingModeFeature implements Buildin
         changed();
     }
     
-    public void cycle() {
-        selected = registry.get(registry.next(registry.name(selected)));
+    public void cycle(PreviewRenderer renderer) {
+        selected = registry.get(renderer.isUsingSecondMode() ? registry.previous(registry.name(selected)) : registry.next(registry.name(selected)));
         changed();
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int action, int modifiers) {
+    public boolean keyPressed(PreviewRenderer renderer, int keyCode, int scanCode, int action, int modifiers) {
         if (this.key.matchesPress(keyCode, action)) {
-            cycle();
+            cycle(renderer);
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, action, modifiers);
+        return super.keyPressed(renderer, keyCode, scanCode, action, modifiers);
     }
     
     @Override

@@ -69,7 +69,7 @@ public abstract class LittleTool {
     public boolean keyPressed(PreviewRenderer renderer, int keyCode, int scanCode, int action, int modifiers) {
         if (buildingMode)
             for (BuildingModeFeature feature : features)
-                if (feature.keyPressed(keyCode, scanCode, action, modifiers))
+                if (feature.keyPressed(renderer, keyCode, scanCode, action, modifiers))
                     return true;
         return false;
     }

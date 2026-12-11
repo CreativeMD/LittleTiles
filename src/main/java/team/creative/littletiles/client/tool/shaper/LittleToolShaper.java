@@ -77,6 +77,7 @@ public class LittleToolShaper extends LittleTool {
     public List<BuildingModeFeature> buildingFeatures() {
         var list = super.buildingFeatures();
         list.add(BuildingModeFeatures.TOGGLE_PROPORTIONAL_SCALING);
+        list.add(BuildingModeFeatures.CYCLE_SHAPE);
         return list;
     }
     

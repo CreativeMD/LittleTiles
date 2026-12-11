@@ -67,11 +67,13 @@ public class BuildingModeTransformMode extends BuildingModeFeature implements Bu
         changedLabel(stack.getOrDefault(LittleTilesRegistry.TRANSFORM_MODE, TransformMode.DEFAULT));
     }
     
-    public void cycle() {
+    public void cycle(PreviewRenderer renderer) {
         var stack = MC.player.getMainHandItem();
         var mode = stack.getOrDefault(LittleTilesRegistry.TRANSFORM_MODE, TransformMode.DEFAULT);
         
-        int index = mode.ordinal() + 1;
+        int index = renderer.isUsingSecondMode() ? mode.ordinal() - 1 : mode.ordinal() + 1;
+        if (index < 0)
+            index = TransformMode.values().length - 1;
         if (index >= TransformMode.values().length)
             index = 0;
         mode = TransformMode.values()[index];
@@ -81,12 +83,12 @@ public class BuildingModeTransformMode extends BuildingModeFeature implements Bu
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int action, int modifiers) {
+    public boolean keyPressed(PreviewRenderer renderer, int keyCode, int scanCode, int action, int modifiers) {
         if (this.key.matchesPress(keyCode, action)) {
-            cycle();
+            cycle(renderer);
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, action, modifiers);
+        return super.keyPressed(renderer, keyCode, scanCode, action, modifiers);
     }
     
     @Override

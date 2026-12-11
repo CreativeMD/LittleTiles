@@ -14,6 +14,8 @@ public class BuildingModeFeatures {
     
     public static final BuildingModeToggle TOGGLE_PROPORTIONAL_SCALING = REGISTRY.register("proportional",
         new BuildingModeToggle("building.toggle.proportional", InputConstants.KEY_G, KeyModifier.NONE, false));
+    public static final BuildingModeShape CYCLE_SHAPE = REGISTRY.register("cycle_shape", new BuildingModeShape("building.shape.cycle", InputConstants.KEY_Z, KeyModifier.NONE));
+    
     public static final BuildingModeZoom ZOOM = REGISTRY.register("zoom", new BuildingModeZoom());
     public static final BuildingModeGridScroll GRID = REGISTRY.register("grid", new BuildingModeGridScroll());
     
@@ -28,5 +30,5 @@ public class BuildingModeFeatures {
     public static final BuildingModeMirrors MIRRORS = REGISTRY.register("mirrors", new BuildingModeMirrors());
     
     public static final BuildingModeTransformMode CYCLE_TRANSFORM_MODE = REGISTRY.register("cycle_transform_mode",
-        new BuildingModeTransformMode("building.transform.cycle", InputConstants.KEY_T, KeyModifier.NONE));
+        new BuildingModeTransformMode("building.transform.cycle", InputConstants.KEY_Z, KeyModifier.NONE));
 }

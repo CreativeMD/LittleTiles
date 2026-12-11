@@ -23,6 +23,7 @@ import team.creative.creativecore.common.gui.extension.GuiExtensionCreator.Exten
 import team.creative.creativecore.common.util.type.list.Tuple;
 import team.creative.creativecore.common.util.type.tree.NamedTree;
 import team.creative.littletiles.client.render.overlay.OverlayRenderer.OverlayGuiLayer;
+import team.creative.littletiles.client.render.overlay.PreviewRenderer;
 import team.creative.littletiles.client.tool.LittleTool;
 import team.creative.littletiles.client.tool.mode.BuildingModeTopBar.BuildingModeInfo;
 
@@ -179,7 +180,7 @@ public class BuildingModeRules extends BuildingModeFeature implements BuildingMo
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int action, int modifiers) {
+    public boolean keyPressed(PreviewRenderer renderer, int keyCode, int scanCode, int action, int modifiers) {
         if (this.key.matchesPress(keyCode, action)) {
             if (!ex.hasExtension()) {
                 data = new NamedTree<>();
@@ -221,7 +222,7 @@ public class BuildingModeRules extends BuildingModeFeature implements BuildingMo
                 return true;
             }
         }
-        return super.keyPressed(keyCode, scanCode, action, modifiers);
+        return super.keyPressed(renderer, keyCode, scanCode, action, modifiers);
     }
     
     public static interface BuildingModeRule {

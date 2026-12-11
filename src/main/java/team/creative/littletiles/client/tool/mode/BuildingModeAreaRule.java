@@ -252,7 +252,7 @@ public class BuildingModeAreaRule extends BuildingModeFeature implements Buildin
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int action, int modifiers) {
+    public boolean keyPressed(PreviewRenderer renderer, int keyCode, int scanCode, int action, int modifiers) {
         if (!active || action == InputConstants.RELEASE)
             return false;
         
@@ -268,7 +268,7 @@ public class BuildingModeAreaRule extends BuildingModeFeature implements Buildin
             return true;
         }
         
-        return super.keyPressed(keyCode, scanCode, action, modifiers);
+        return super.keyPressed(renderer, keyCode, scanCode, action, modifiers);
     }
     
     @Override

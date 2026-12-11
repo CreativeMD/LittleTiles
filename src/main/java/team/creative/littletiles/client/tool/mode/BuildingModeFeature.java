@@ -5,6 +5,7 @@ import java.util.List;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import team.creative.littletiles.api.common.tool.ILittleTool;
 import team.creative.littletiles.client.LittleTilesClient;
@@ -18,6 +19,10 @@ import team.creative.littletiles.common.grid.LittleGrid;
 public abstract class BuildingModeFeature {
     
     private static BuildingModeFeature FOCUSED = null;
+    
+    public ItemStack tool(PreviewRenderer renderer) {
+        return renderer.manager.tool().stack;
+    }
     
     public LittleGrid positionGrid() {
         var renderer = LittleTilesClient.PREVIEW_RENDERER.renderer;
@@ -39,7 +44,7 @@ public abstract class BuildingModeFeature {
     
     public void renderGui(PreviewRenderer renderer, OverlayRenderer overlay, Vec3 cam) {}
     
-    public boolean keyPressed(int keyCode, int scanCode, int action, int modifiers) {
+    public boolean keyPressed(PreviewRenderer renderer, int keyCode, int scanCode, int action, int modifiers) {
         return false;
     }
     

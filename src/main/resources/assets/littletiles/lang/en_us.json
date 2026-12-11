@@ -475,6 +475,7 @@
     "building.measurement.line": "Line",
     "building.measurement.area": "Area",
     "building.measurement.volume": "Volume",
+    "building.shape.cycle": "Shape: %s (%s)",
     "building.transform.cycle": "Transform: %s (%s)",
     "building.transform.corner": "Corner",
     "building.transform.edge": "Edge",

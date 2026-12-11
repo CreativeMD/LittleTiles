@@ -93,6 +93,10 @@ public class LittleShapeInstance {
         return new LittleShapeInstance(shape, tag);
     }
     
+    public LittleShapeInstance cycle(LittleShape shape) {
+        return new LittleShapeInstance(shape, config);
+    }
+    
     public void appendInformation(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("gui.shape").append(": ").append(shape.translatable()));
         var config = getConfig(context.registries(), Side.CLIENT);

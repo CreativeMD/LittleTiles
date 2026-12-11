@@ -11,6 +11,7 @@ import team.creative.creativecore.common.config.premade.KeyConfig;
 import team.creative.creativecore.common.gui.GuiParent;
 import team.creative.creativecore.common.gui.control.simple.GuiCheckBox;
 import team.creative.littletiles.client.render.overlay.OverlayRenderer.OverlayGuiLayer;
+import team.creative.littletiles.client.render.overlay.PreviewRenderer;
 import team.creative.littletiles.client.tool.LittleTool;
 import team.creative.littletiles.client.tool.mode.BuildingModeTopBar.BuildingModeInfo;
 
@@ -59,12 +60,12 @@ public class BuildingModeToggle extends BuildingModeFeature implements BuildingM
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int action, int modifiers) {
+    public boolean keyPressed(PreviewRenderer renderer, int keyCode, int scanCode, int action, int modifiers) {
         if (this.key.matchesPress(keyCode, action)) {
             toggle();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, action, modifiers);
+        return super.keyPressed(renderer, keyCode, scanCode, action, modifiers);
     }
     
     @Override
