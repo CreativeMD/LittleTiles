@@ -145,7 +145,7 @@ public class GuiBlueprintSelection extends GuiConfigure {
         GuiLeftRightBox bottom = new GuiLeftRightBox();
         add(bottom.setAlign(Align.RIGHT).setExpandableX());
         bottom.addRight(new GuiButton("clear", x -> {
-            GuiDialogHandler.openDialog(getIntegratedParent(), "clear_sekection", Component.translatable("gui.selection.dialog.clear"), (g, b) -> {
+            GuiDialogHandler.openDialog(getIntegratedParent(), "clear_selection", Component.translatable("gui.selection.dialog.clear"), (g, b) -> {
                 if (b == DialogButton.YES)
                     CLEAR_SELECTION.send(EndTag.INSTANCE);
             }, DialogButton.NO, DialogButton.YES);
