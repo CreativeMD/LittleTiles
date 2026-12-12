@@ -136,6 +136,13 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
         }
         
         LittleAnimationEntity animation = getAnimationEntity();
+        if (animation != null && timeline.getTick() == 0 && !animation.getOrigin().isRotated()) {
+            timeline.setStateAtTick(0, physical, this, false);
+            if (physical.isAligned() && (physical.rotX() != 0 || physical.rotY() != 0 || physical.rotZ() != 0)) {
+                animation.getOrigin().set(0, 0, 0, physical.rotX(), physical.rotY(), physical.rotZ());
+                animation.getOrigin().tick();
+            }
+        }
         boolean done = timeline.tick(physical, this);
         if (animation != null)
             animation.physic.set(physical);
