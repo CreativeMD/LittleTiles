@@ -136,6 +136,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
         }
         
         LittleAnimationEntity animation = getAnimationEntity();
+        boolean lastTick = timeline.getTick() == timeline.duration;
         boolean done = timeline.tick(physical, this);
         if (animation != null)
             animation.physic.set(physical);
@@ -149,6 +150,9 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
             return timeline != null;
         }
         
+        // Let the client finish interpolating the final pose before replacing the door with blocks.
+        if (done && lastTick && animation != null && this instanceof LittleDoor && !stayAnimated && states.get(aimedState).shouldGoBackToBlockform() && physical.isAligned())
+            return true;
         if (done)
             endTransition();
         
