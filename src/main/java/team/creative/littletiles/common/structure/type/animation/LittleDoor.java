@@ -134,7 +134,7 @@ public abstract class LittleDoor extends LittleUndirectedStateStructure {
     
     @Override
     protected boolean shouldStayAnimatedAfterTransitionEnd() {
-        return !activateParent && super.shouldStayAnimatedAfterTransitionEnd();
+        return (!activateParent && super.shouldStayAnimatedAfterTransitionEnd()) || currentIndex() != 0;
     }
     
     public void toggleState() {
