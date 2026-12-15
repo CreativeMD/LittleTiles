@@ -1,3 +1,8 @@
+1.6.0-pre246
+Added waiting an additional tick before changing animation to block form after it ended
+Fixed animation not starting with exact state before changing to block form
+Fixed compatibility with sodium 0.8.14+ (made by DraGonFiirE)
+
 1.6.0-pre245
 Added cycle through shapes chisel, hammer and paint_brush
 Added config for shapes to cycle through
