@@ -79,9 +79,9 @@ dependencies {
     
     implementation project(':CreativeCore')
     
-    implementation("net.caffeinemc:sodium-neoforge-mod:0.8.12-beta.1+mc1.21.1")
-    implementation("net.caffeinemc:sodium-neoforge-api:0.8.12-beta.1+mc1.21.1")
-    implementation("net.caffeinemc:sodium-neoforge:0.8.12-beta.1+mc1.21.1")
+    implementation("net.caffeinemc:sodium-neoforge-mod:0.8.13+mc1.21.1")
+    implementation("net.caffeinemc:sodium-neoforge-api:0.8.13+mc1.21.1")
+    implementation("net.caffeinemc:sodium-neoforge:0.8.13+mc1.21.1")
     
     implementation "dev.ryanhcode.sable:sable-common-1.21.1:2.0.6"
     
