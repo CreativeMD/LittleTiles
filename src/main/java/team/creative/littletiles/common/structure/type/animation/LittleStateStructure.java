@@ -96,14 +96,21 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
         
         try {
             LittleStateStructure structure = this;
-            if ((!states.get(end).isAligned() || !states.get(start).equals(states.get(end)) || !timeline.isAligned()) && !isAnimated())
-                structure = (LittleStateStructure) changeToEntityForm().getStructure();
+            LittleAnimationEntity animation = null;
+            if ((!states.get(end).isAligned() || !states.get(start).equals(states.get(end)) || !timeline.isAligned()) && !isAnimated()) {
+                animation = changeToEntityForm();
+                structure = (LittleStateStructure) animation.getStructure();
+            }
             
             structure.aimedState = end;
             structure.timeline = timeline;
             structure.timeline.start(states.get(start), states.get(end), this::createEmptyCurve);
-            structure.physical = new PhysicalState();
+            structure.physical = states.get(start).copy();
             structure.getInput(0).updateState(SignalState.TRUE);
+            
+            animation.getOrigin().set(structure.physical.offX(), structure.physical.offY(), structure.physical.offZ(), structure.physical.rotX(), structure.physical.rotY(),
+                structure.physical.rotZ());
+            animation.getOrigin().tick(); // Make sure last pos is set as well
             
             LittleTiles.NETWORK.sendToClient(new StructureStartAnimationPacket(structure.getStructureLocation(), structure.timeline.copy()), structure.getStructureLevel(),
                 structure.getStructurePos()); // Needs to send a copy, because before the packet is send the timeline might have ticked already, causing skipped ticks on client side
@@ -207,6 +214,13 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
     public void setClientTimeline(AnimationTimeline timeline) {
         this.timeline = timeline;
         this.physical = new PhysicalState();
+        timeline.setStateAtTick(0, physical, null, false);
+        var animation = getAnimationEntity();
+        if (animation != null) {
+            animation.getOrigin().set(physical.offX(), physical.offY(), physical.offZ(), physical.rotX(), physical.rotY(), physical.rotZ());
+            animation.getOrigin().tick(); // Make sure last pos is set as well
+        }
+        
         queueForNextTick();
     }
     
