@@ -53,6 +53,9 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
     private AnimationTimeline timeline;
     private PhysicalState physical;
     
+    /** used to queue a block form change to the next tick */
+    private boolean changeToBlockForm = false;
+    
     @StructureDirectional(color = ColorUtils.RED)
     public StructureRelative center;
     
@@ -124,9 +127,26 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
     }
     
     @Override
+    public LittleAnimationEntity changeToEntityForm() throws LittleActionException {
+        changeToBlockForm = false; // Make sure the removed structure does not change to block form anymore
+        return super.changeToEntityForm();
+    }
+    
+    @Override
     public boolean queuedTick() {
         if (mainBlock.isRemoved())
             return false;
+        
+        if (changeToBlockForm) {
+            changeToBlockForm = false;
+            try {
+                changeToBlockForm();
+            } catch (LittleActionException e) {
+                if (!(e instanceof NotEnoughSpaceForStructureException))
+                    e.printStackTrace();
+            }
+            return false;
+        }
         
         if (timeline == null) {
             if (!isClient() && !states.get(currentState).isAligned() && !isAnimated())
@@ -159,7 +179,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
         if (done)
             endTransition();
         
-        return isChanging();
+        return isChanging() || changeToBlockForm;
     }
     
     protected abstract boolean shouldStayAnimatedAfterTransitionEnd();
@@ -173,12 +193,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
         T state = current();
         getInput(0).updateState(SignalState.FALSE);
         if (!shouldStayAnimatedAfterTransitionEnd() && !stayAnimated && state.shouldGoBackToBlockform() && state.isAligned())
-            try {
-                changeToBlockForm();
-            } catch (LittleActionException e) {
-                if (!(e instanceof NotEnoughSpaceForStructureException))
-                    e.printStackTrace();
-            }
+            changeToBlockForm = true;
         else
             updateStructure();
     }
@@ -245,7 +260,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
             physical = null;
         
         this.stayAnimated = nbt.getBoolean("stay");
-        
+        this.changeToBlockForm = nbt.getBoolean("block");
     }
     
     @Override
@@ -269,6 +284,11 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
             nbt.putBoolean("stay", stayAnimated);
         else
             nbt.remove("stay");
+        
+        if (changeToBlockForm)
+            nbt.putBoolean("block", true);
+        else
+            nbt.remove("block");
     }
     
     public T getState(String name) {
