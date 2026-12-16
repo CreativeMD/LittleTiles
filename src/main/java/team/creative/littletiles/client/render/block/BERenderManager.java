@@ -1,12 +1,16 @@
 package team.creative.littletiles.client.render.block;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import net.minecraft.Util;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -35,6 +39,7 @@ import team.creative.littletiles.common.structure.LittleStructure;
 import team.creative.littletiles.common.structure.attribute.LittleStructureAttribute;
 import team.creative.littletiles.common.structure.exception.CorruptedConnectionException;
 import team.creative.littletiles.common.structure.exception.NotYetConnectedException;
+import team.creative.littletiles.common.structure.type.animation.LittleDoor;
 
 @OnlyIn(Dist.CLIENT)
 public class BERenderManager {
@@ -247,8 +252,9 @@ public class BERenderManager {
             neighbourChanged = false;
             
             if (boxCache != null)
-                for (ChunkLayerMapList<LittleRenderBox> map : boxCache.values())
-                    for (LittleRenderBox cube : map)
+                for (var entry : boxCache.int2ObjectEntrySet()) {
+                    var doors = doorCache(entry.getIntKey() == -1 ? null : be.getStructure(entry.getIntKey()));
+                    for (LittleRenderBox cube : entry.getValue())
                         for (int k = 0; k < Facing.VALUES.length; k++) {
                             Facing facing = Facing.VALUES[k];
                             if (cube.box == null)
@@ -256,14 +262,31 @@ public class BERenderManager {
                             LittleFaceState state = cube.box.getFaceState(facing);
                             
                             if (state.outside())
-                                calculateFaces(facing, state, context, (LittleTile) cube.customData, cube.box, cube, true);
+                                calculateFaces(facing, state, context, (LittleTile) cube.customData, doors, cube, true);
                         }
+                }
                     
         }
     }
     
-    private void calculateFaces(Facing facing, LittleFaceState state, RenderingBlockContext context, @Nullable LittleTile tile, LittleBox box, LittleRenderBox cube,
-            boolean recheck) {
+    // Glass behind a separate door must be ready before the first neighbour update.
+    private static Function<BETiles, Set<IParentCollection>> doorCache(@Nullable IParentCollection parent) {
+        return Util.memoize(other -> {
+            Set<IParentCollection> doors = Set.of();
+            for (IStructureParentCollection group : other.structures())
+                try {
+                    if (group != parent && group.getStructure() instanceof LittleDoor door && (parent == null || !parent.isStructureChildSafe(door))) {
+                        if (doors.isEmpty())
+                            doors = new HashSet<>();
+                        doors.add(group);
+                    }
+                } catch (CorruptedConnectionException | NotYetConnectedException e) {}
+            return doors;
+        });
+    }
+
+    private void calculateFaces(Facing facing, LittleFaceState state, RenderingBlockContext context, @Nullable LittleTile tile, Function<BETiles, Set<IParentCollection>> doors,
+            LittleRenderBox cube, boolean recheck) {
         
         LittleFace face = null;
         if (recheck) {
@@ -278,28 +301,24 @@ public class BERenderManager {
         } else if (state.outside())
             cube.customData = tile;
         
-        if (state.coveredFully()) {
+        boolean clip = (state.partially() || state.coveredFully()) && tile != null && tile.isTranslucent();
+        BETiles toCheck = clip && state.outside() ? context.getNeighbour(facing) : be;
+        Set<IParentCollection> ignored = clip && toCheck != null ? doors.apply(toCheck) : Set.of();
+        if (state.coveredFully() && ignored.isEmpty()) {
             cube.setFace(facing, RenderBoxFace.NOT_RENDER);
             return;
         }
         
-        if (tile != null && tile.isTranslucent() && state.partially()) {
-            if (face == null)
+        if (clip) {
+            if (face == null || !ignored.isEmpty()) {
                 face = cube.box.generateFace(be.getGrid(), facing);
-            if (face == null)
-                cube.setFace(facing, RenderBoxFace.NOT_RENDER);
-            else {
-                BETiles toCheck = be;
-                if (state.outside()) {
-                    toCheck = context.getNeighbour(facing);
-                    if (!recheck) // Prevent moving it twice, because face.calculateOutsideClient(tile, context) does move it already
-                        face.move(facing);
-                }
-                if (toCheck != null && toCheck.shouldFaceBeRendered(face, tile))
-                    cube.setFace(facing, new RenderBoxFaceSpecial(face.generateFans(), (float) face.grid.pixelLength));
-                else
-                    cube.setFace(facing, RenderBoxFace.NOT_RENDER);
+                if (face != null && state.outside())
+                    face.move(facing);
             }
+            if (face != null && toCheck != null && toCheck.shouldFaceBeRendered(face, tile, ignored))
+                cube.setFace(facing, new RenderBoxFaceSpecial(face.generateFans(), (float) face.grid.pixelLength));
+            else
+                cube.setFace(facing, RenderBoxFace.NOT_RENDER);
         } else
             cube.setFace(facing, RenderBoxFace.RENDER);
     }
@@ -318,6 +337,7 @@ public class BERenderManager {
         for (IParentCollection parent : be.groups()) {
             ChunkLayerMapList<LittleRenderBox> boxes = new ChunkLayerMapList<>();
             
+            var doors = doorCache(parent);
             boxes.consumeEachLayer((layer, list) -> {
                 for (LittleTile tile : parent) {
                     if (!tile.canRenderInLayer(layer))
@@ -332,7 +352,7 @@ public class BERenderManager {
                         
                         // Check for sides which does not need to be rendered
                         for (int k = 0; k < Facing.VALUES.length; k++)
-                            calculateFaces(Facing.VALUES[k], cube.box.getFaceState(Facing.VALUES[k]), context, tile, box, cube, false);
+                            calculateFaces(Facing.VALUES[k], cube.box.getFaceState(Facing.VALUES[k]), context, tile, doors, cube, false);
                         
                         list.add(cube);
                     }

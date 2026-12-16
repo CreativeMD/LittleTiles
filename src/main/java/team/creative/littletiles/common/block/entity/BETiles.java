@@ -7,6 +7,7 @@ import java.util.BitSet;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -403,12 +404,16 @@ public class BETiles extends BlockEntityCreative implements IGridBased, ILittleB
     }
     
     public boolean shouldFaceBeRendered(LittleFace face, LittleTile rendered) {
+        return shouldFaceBeRendered(face, rendered, Set.of());
+    }
+
+    public boolean shouldFaceBeRendered(LittleFace face, LittleTile rendered, Set<IParentCollection> ignored) {
         if (face.getGrid().count < getGrid().count)
             face.convertTo(getGrid());
         for (Pair<IParentCollection, LittleTile> pair : tiles.allTiles()) {
             if (pair.key.isStructure() && LittleStructureAttribute.noCollision(pair.key.getAttribute()))
                 continue;
-            if (pair.value.doesProvideSolidFace() || pair.value.canBeRenderCombined(rendered))
+            if (pair.value.doesProvideSolidFace() ? !ignored.contains(pair.key) : pair.value.canBeRenderCombined(rendered))
                 pair.value.fillFace(pair.key, face);
         }
         return !face.isFilled(rendered.isTranslucent());
