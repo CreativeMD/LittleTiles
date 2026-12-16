@@ -111,9 +111,11 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
             structure.physical = states.get(start).copy();
             structure.getInput(0).updateState(SignalState.TRUE);
             
-            animation.getOrigin().set(structure.physical.offX(), structure.physical.offY(), structure.physical.offZ(), structure.physical.rotX(), structure.physical.rotY(),
-                structure.physical.rotZ());
-            animation.getOrigin().tick(); // Make sure last pos is set as well
+            if (animation != null) {
+                animation.getOrigin().set(structure.physical.offX(), structure.physical.offY(), structure.physical.offZ(), structure.physical.rotX(), structure.physical.rotY(),
+                    structure.physical.rotZ());
+                animation.getOrigin().tick(); // Make sure last pos is set as well
+            }
             
             LittleTiles.NETWORK.sendToClient(new StructureStartAnimationPacket(structure.getStructureLocation(), structure.timeline.copy()), structure.getStructureLevel(),
                 structure.getStructurePos()); // Needs to send a copy, because before the packet is send the timeline might have ticked already, causing skipped ticks on client side
