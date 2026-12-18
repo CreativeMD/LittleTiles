@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import team.creative.littletiles.client.mod.sodium.SodiumInteractor;
 import team.creative.littletiles.client.mod.sodium.SodiumManager;
 import team.creative.littletiles.client.render.cache.build.RenderingLevelHandler;
 import team.creative.littletiles.client.render.cache.pipeline.LittleRenderPipelineType;
@@ -88,6 +89,13 @@ public class LittleAnimationRenderManagerSodium extends LittleEntityRenderManage
     
     @Override
     public void compileSections(Camera camera) {
+        // The first terrain pass can supply the bindings too late for the initial build.
+        if (needsUpdate && vertexAttributeBindings == null) {
+            var type = SodiumInteractor.getVertexType();
+            var vertexFormat = type == null ? null : type.getVertexFormat();
+            if (vertexFormat != null)
+                prepare(vertexFormat.getShaderBindings(), vertexFormat);
+        }
         if (!needsUpdate || vertexAttributeBindings == null)
             return;
         

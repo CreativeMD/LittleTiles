@@ -39,6 +39,11 @@ public class BlockBufferCache implements IBlockBufferCache {
         return queued;
     }
     
+    public boolean hasOriginal(RenderType layer) {
+        BufferCache buffer = getOriginal(layer);
+        return buffer != null && !buffer.isInvalid() && buffer.isAvailable() && !buffer.isEmpty();
+    }
+
     private BufferCache getAndRemoveOriginal(RenderType layer) {
         BufferCache queued = queue.remove(layer);
         if (queued == null)

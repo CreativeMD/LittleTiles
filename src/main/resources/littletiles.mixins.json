@@ -87,6 +87,7 @@
         "sodium.RenderRegionManagerMixin",
         "sodium.RenderSectionManagerAccessor",
         "sodium.RenderSectionMixin",
+        "sodium.SectionCollectorMixin",
         "sodium.SectionRenderDataStorageAccessor",
         "sodium.SmoothLightPipelineAccessor",
         "sodium.SodiumWorldRendererAccessor",

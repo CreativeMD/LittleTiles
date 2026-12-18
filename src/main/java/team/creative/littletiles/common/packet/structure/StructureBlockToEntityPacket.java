@@ -11,9 +11,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import team.creative.littletiles.client.LittleTilesClient;
+import team.creative.littletiles.client.mod.sodium.SodiumManager;
+import team.creative.littletiles.client.render.cache.BlockBufferCache;
 import team.creative.littletiles.client.render.cache.LayeredBufferCache;
 import team.creative.littletiles.client.render.cache.buffer.BufferCache;
 import team.creative.littletiles.client.render.cache.build.RenderingLevelHandler;
+import team.creative.littletiles.client.render.level.transition.LevelTransition;
 import team.creative.littletiles.common.action.exception.LittleActionException;
 import team.creative.littletiles.common.block.entity.BETiles;
 import team.creative.littletiles.common.entity.animation.LittleAnimationEntity;
@@ -52,9 +55,10 @@ public class StructureBlockToEntityPacket extends StructurePacket {
             Vec3 offset = RenderingLevelHandler.offsetCorrection(target, targetLevel, origin, originLevel, section);
             int sectionIndex = target.sectionIndex(targetLevel, pos);
             
-            boolean translucent = origin == RenderingLevelHandler.VANILLA && be.render.buffers().has(RenderType.translucent());
+            boolean sodium = origin == SodiumManager.RENDERING_LEVEL;
+            boolean translucent = (sodium || origin == RenderingLevelHandler.VANILLA) && be.render.buffers().has(RenderType.translucent());
             if (translucent)
-                LittleTilesClient.ANIMATION_HANDLER.queueTranslucentTransition(origin.getRenderChunk(originLevel, pos));
+                LevelTransition.queueTranslucentTransition(origin, origin.getRenderChunk(originLevel, pos));
 
             synchronized (targetBE.render) {
                 if (!targetBE.render.isInQueueOrBeforeBuilding()) {
@@ -67,6 +71,11 @@ public class StructureBlockToEntityPacket extends StructurePacket {
                     for (RenderType layer : RenderType.CHUNK_BUFFER_LAYERS) {
                         BufferCache holder = be.render.buffers().extract(layer, structure.getIndex());
                         if (holder == null)
+                            continue;
+
+                        // A queued rebuild can already have its own translucent buffer.
+                        if (layer == RenderType.translucent() && sodium && target == SodiumManager.RENDERING_ANIMATION && targetBE.render.buffers() instanceof BlockBufferCache cache
+                                && cache.hasOriginal(layer))
                             continue;
                         
                         if (offset != null)

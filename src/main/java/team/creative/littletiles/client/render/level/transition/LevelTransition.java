@@ -1,11 +1,14 @@
 package team.creative.littletiles.client.render.level.transition;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.function.Function;
 
 import javax.annotation.Nullable;
@@ -20,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import team.creative.littletiles.LittleTiles;
 import team.creative.littletiles.client.LittleTilesClient;
 import team.creative.littletiles.client.level.LittleAnimationHandlerClient;
+import team.creative.littletiles.client.mod.sodium.SodiumManager;
 import team.creative.littletiles.client.render.cache.IBlockBufferCache;
 import team.creative.littletiles.client.render.cache.LayeredBufferCache;
 import team.creative.littletiles.client.render.cache.buffer.AdditionalBuffers;
@@ -33,6 +37,19 @@ import team.creative.littletiles.common.block.mc.BlockTile;
 
 public class LevelTransition {
     
+    private static final Set<RenderChunkExtender> sodiumTransitions = Collections.newSetFromMap(new WeakHashMap<>());
+
+    public static void queueTranslucentTransition(RenderingLevelHandler handler, RenderChunkExtender section) {
+        if (handler == RenderingLevelHandler.VANILLA)
+            LittleTilesClient.ANIMATION_HANDLER.queueTranslucentTransition(section);
+        else if (handler == SodiumManager.RENDERING_LEVEL && section != null && sodiumTransitions.add(section))
+            section.markReadyForUpdate(true);
+    }
+
+    public static boolean takeSodiumTransition(RenderChunkExtender section) {
+        return !sodiumTransitions.isEmpty() && sodiumTransitions.remove(section);
+    }
+
     public final Level targetLevel;
     public final RenderingLevelHandler target;
     private final Long2ObjectMap<SectionAdditional> sections = new Long2ObjectOpenHashMap<>();
@@ -103,8 +120,8 @@ public class LevelTransition {
         }
         
         public void queueNew(UUID uuid, RenderingLevelHandler origin, Level originLevel, BETiles be) {
-            if (target == RenderingLevelHandler.VANILLA && be.render.buffers().has(RenderType.translucent()))
-                LittleTilesClient.ANIMATION_HANDLER.queueTranslucentTransition(section);
+            if (be.render.buffers().has(RenderType.translucent()))
+                queueTranslucentTransition(target, section);
             getOrCreateBlock(be.getBlockPos()).queueNew(uuid, origin, originLevel, be, pos);
         }
         
