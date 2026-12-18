@@ -103,6 +103,8 @@ public class LevelTransition {
         }
         
         public void queueNew(UUID uuid, RenderingLevelHandler origin, Level originLevel, BETiles be) {
+            if (target == RenderingLevelHandler.VANILLA && be.render.buffers().has(RenderType.translucent()))
+                LittleTilesClient.ANIMATION_HANDLER.queueTranslucentTransition(section);
             getOrCreateBlock(be.getBlockPos()).queueNew(uuid, origin, originLevel, be, pos);
         }
         

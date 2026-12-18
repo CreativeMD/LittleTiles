@@ -1,6 +1,7 @@
 package team.creative.littletiles.client.level;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -36,9 +37,12 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.SectionBufferBuilderPool;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.util.thread.ProcessorMailbox;
@@ -65,8 +69,10 @@ import team.creative.creativecore.common.util.type.itr.FilterIterator;
 import team.creative.littletiles.LittleTiles;
 import team.creative.littletiles.api.client.entity.LevelTransitionListener;
 import team.creative.littletiles.client.mod.sodium.SodiumManager;
+import team.creative.littletiles.client.render.cache.build.RenderingThread;
 import team.creative.littletiles.client.render.level.LittleRenderChunk;
 import team.creative.littletiles.client.render.level.transition.LittleLevelTransitionManagerClient;
+import team.creative.littletiles.client.render.mc.RenderChunkExtender;
 import team.creative.littletiles.common.block.mc.BlockTile;
 import team.creative.littletiles.common.entity.LittleEntity;
 import team.creative.littletiles.common.level.handler.LittleAnimationHandler;
@@ -82,6 +88,7 @@ public class LittleAnimationHandlerClient extends LittleAnimationHandler impleme
     private static final int LONG_TICK_INTERVAL = 40;
     public static final int MAX_INTERVALS_WAITING = 2;
     
+    private final HashSet<RenderSection> translucentTransitions = new HashSet<>();
     private final HashMap<UUID, EntityTransitionHolder> transitions = new HashMap<>();
     private final PriorityBlockingQueue<LittleRenderChunk.CompileTask> toBatchHighPriority = Queues.newPriorityBlockingQueue();
     private final Queue<LittleRenderChunk.CompileTask> toBatchLowPriority = Queues.newLinkedBlockingDeque();
@@ -302,7 +309,26 @@ public class LittleAnimationHandlerClient extends LittleAnimationHandler impleme
                 animation.getRenderManager().needsFullRenderChunkUpdate = true;
     }
     
+    public void queueTranslucentTransition(RenderChunkExtender chunk) {
+        if (chunk instanceof RenderSection section)
+            translucentTransitions.add(section);
+    }
+
     public void setupRender(Camera camera, Frustum frustum, boolean capturedFrustum, boolean spectator) {
+        // Rebuild the world mesh in the same frame as the animation changes ownership.
+        if (!translucentTransitions.isEmpty()) {
+            RenderRegionCache cache = new RenderRegionCache();
+            long deadline = System.nanoTime() + 2_000_000L;
+            for (RenderSection section : translucentTransitions)
+                if (section.hasAllNeighbors()) {
+                    // On closing, give the workers time to cull the faces between the door and the frame.
+                    if (((RenderChunkExtender) section).getAdditional() != null)
+                        RenderingThread.QUEUE.awaitSection(mc.level, SectionPos.asLong(section.getOrigin()), deadline);
+                    section.setNotDirty();
+                    section.compileSync(cache);
+                }
+            translucentTransitions.clear();
+        }
         mc.getProfiler().push("setup_animation_render");
         for (LittleEntity animation : entities)
             if (animation.hasLoaded())
@@ -444,6 +470,7 @@ public class LittleAnimationHandlerClient extends LittleAnimationHandler impleme
     public void unload() {
         super.unload();
         transitions.clear();
+        translucentTransitions.clear();
         LittleLevelTransitionManagerClient.unload();
         NeoForge.EVENT_BUS.unregister(this);
     }

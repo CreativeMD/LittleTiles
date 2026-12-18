@@ -1,6 +1,7 @@
 package team.creative.littletiles.client.render.cache.build;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.TimeUnit;
 
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -44,12 +45,24 @@ public class RenderingBlockQueue {
             sections.remove(pos);
             if (sections.isEmpty())
                 levels.remove(level);
+            notifyAll();
             return context.getRenderChunk();
         }
         sections.put(pos, count);
         return null;
     }
     
+    public synchronized void awaitSection(Level level, long pos, long deadline) {
+        long remaining;
+        while (levels.containsKey(level) && levels.get(level).containsKey(pos) && (remaining = deadline - System.nanoTime()) > 0)
+            try {
+                TimeUnit.NANOSECONDS.timedWait(this, remaining);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+    }
+
     public RenderingBlockContext poll() {
         return queue.poll();
     }

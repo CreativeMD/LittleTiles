@@ -52,9 +52,16 @@ public class StructureBlockToEntityPacket extends StructurePacket {
             Vec3 offset = RenderingLevelHandler.offsetCorrection(target, targetLevel, origin, originLevel, section);
             int sectionIndex = target.sectionIndex(targetLevel, pos);
             
+            boolean translucent = origin == RenderingLevelHandler.VANILLA && be.render.buffers().has(RenderType.translucent());
+            if (translucent)
+                LittleTilesClient.ANIMATION_HANDLER.queueTranslucentTransition(origin.getRenderChunk(originLevel, pos));
+
             synchronized (targetBE.render) {
-                if (!targetBE.render.isInQueueOrBeforeBuilding())
+                if (!targetBE.render.isInQueueOrBeforeBuilding()) {
+                    if (translucent)
+                        be.render.buffers().extract(RenderType.translucent(), structure.getIndex());
                     continue;
+                }
                 targetBE.render.additionalBuffers(x -> {
                     LayeredBufferCache layers = new LayeredBufferCache();
                     for (RenderType layer : RenderType.CHUNK_BUFFER_LAYERS) {
