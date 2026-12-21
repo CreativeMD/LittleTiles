@@ -163,11 +163,11 @@ public class GuiBlueprintAnimationStorage implements Iterable<Entry<GuiTreeItemS
                 boxes.add(box.getABB(grid));
             
             Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+            // Use one-pixel lines because the lines shader scales the width to the entire window.
+            BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
             
-            RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             
-            RenderSystem.lineWidth(1.0F);
             PreviewRenderer.renderShape(pose, bufferbuilder, BoxesVoxelShape.create(boxes), x, y, z, 1, 1, 1, 1);
             BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
         }
