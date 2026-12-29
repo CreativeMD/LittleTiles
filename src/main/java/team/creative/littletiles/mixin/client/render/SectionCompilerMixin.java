@@ -53,8 +53,12 @@ public abstract class SectionCompilerMixin {
             CallbackInfoReturnable<SectionCompiler.Results> info, SectionCompiler.Results results, BlockPos blockpos, BlockPos blockpos1, VisGraph visgraph, PoseStack posestack,
             Map<RenderType, BufferBuilder> map) {
         var level = ((RenderChunkRegionAccessor) region).getLevel();
-        LittleRenderPipelineType.beforeCompileEnds(RenderingLevelHandler.of(level, blockpos1).getRenderChunk(level, pos.asLong()), x -> (ChunkBufferUploader) getOrBeginLayer(map,
-            pack, x), x -> ((SectionCompilerResultsExtender) (Object) results).getOrCreate(x));
+        var chunk = RenderingLevelHandler.of(level, blockpos1).getRenderChunk(level, pos.asLong());
+        // The section may have been unloaded while the worker was compiling it.
+        if (chunk == null)
+            return;
+        LittleRenderPipelineType.beforeCompileEnds(chunk, x -> (ChunkBufferUploader) getOrBeginLayer(map, pack, x),
+            x -> ((SectionCompilerResultsExtender) (Object) results).getOrCreate(x));
     }
     
     @Shadow
