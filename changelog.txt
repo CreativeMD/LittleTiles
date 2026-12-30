@@ -1,3 +1,10 @@
+1.6.0-pre248
+Added speed square
+Fixed being able to set shape for any tool (reported by Or Sahar)
+Fixed crash when a Sable sublevel unloads during section compilation (made by DraGonFiirE)
+Fixed gaps in the highlight selected outline (made by DraGonFiirE)
+Fixed include and exclude area rules not dealing with structures correctly
+
 1.6.0-pre247
 Fixed crash when opening a door
 
