@@ -251,7 +251,7 @@ public class LittleToolTransformer extends LittleTool {
     }
     
     @Override
-    public List<LittleMeasurement> measurements() {
+    public List<LittleMeasurement> measurements(PreviewRenderer renderer) {
         if (box == null)
             return null;
         return Arrays.asList(new LittleMeasurementSimpleBox(box.copy()));

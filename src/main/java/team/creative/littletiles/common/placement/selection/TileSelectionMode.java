@@ -168,7 +168,7 @@ public class TileSelectionMode extends SelectionMode {
         
         SelectionBuilder search = new SelectionBuilder();
         for (Entry<BlockPos, ArrayList<LittleBox>> entry : boxes.generateBlockWise().entrySet())
-            search.addBoxes(level, entry.getKey(), new LittleBoxesSimple(entry.getKey(), boxes.getGrid(), entry.getValue()));
+            search.addBoxes(level, new LittleBoxesSimple(entry.getKey(), boxes.getGrid(), entry.getValue()));
         
         return search;
     }

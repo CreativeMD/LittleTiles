@@ -46,8 +46,8 @@ public class SelectionBuilder {
         selections.add(new SelectionArea(level, minX, minY, minZ, maxX, maxY, maxZ, box));
     }
     
-    public void addBoxes(LevelAccessor level, BlockPos pos, LittleBoxes boxes) {
-        selections.add(new SelectionBlock(level, pos, boxes));
+    public void addBoxes(LevelAccessor level, LittleBoxes boxes) {
+        selections.add(new SelectionBlock(level, boxes));
     }
     
     public BlockPos firstPos() {
@@ -245,23 +245,21 @@ public class SelectionBuilder {
     
     private static class SelectionBlock extends SelectionEntry {
         
-        public final BlockPos pos;
         public final LittleBoxes boxes;
         
-        public SelectionBlock(LevelAccessor level, BlockPos pos, LittleBoxes boxes) {
+        public SelectionBlock(LevelAccessor level, LittleBoxes boxes) {
             super(level);
-            this.pos = pos;
             this.boxes = boxes;
         }
         
         @Override
         public BlockPos pos() {
-            return pos;
+            return boxes.pos;
         }
         
         @Override
         public void consume(SelectionBlockConsumer consumer) {
-            consumer.consume(level, pos, boxes);
+            consumer.consume(level, boxes.pos, boxes);
         }
     }
     

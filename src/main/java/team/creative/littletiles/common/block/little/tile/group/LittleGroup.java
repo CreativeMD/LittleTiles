@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.Set;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -161,6 +163,10 @@ public class LittleGroup implements Bunch<LittleTile>, IGridBased {
         return null;
     }
     
+    public static void overwriteStructure(CompoundTag nbt, LittleGroup group) {
+        group.structure = nbt;
+    }
+    
     @OnlyIn(Dist.CLIENT)
     public static void shrinkCubesToOneBlock(List<? extends RenderBox> cubes) {
         float minX = Float.POSITIVE_INFINITY;
@@ -225,6 +231,14 @@ public class LittleGroup implements Bunch<LittleTile>, IGridBased {
         this.grid = group.getGrid();
         this.structure = nbt;
         this.content = group.content;
+        this.children = new ItemChildrenList(this, children);
+        convertToSmallest(); // should ensure same grid for all
+    }
+    
+    protected LittleGroup(CompoundTag nbt, LittleGrid grid, LittleCollection content, List<LittleGroup> children) {
+        this.grid = grid;
+        this.structure = nbt;
+        this.content = content;
         this.children = new ItemChildrenList(this, children);
         convertToSmallest(); // should ensure same grid for all
     }
@@ -361,6 +375,17 @@ public class LittleGroup implements Bunch<LittleTile>, IGridBased {
     
     public LittleGroup copyExceptChildren() {
         LittleGroup group = new LittleGroup(structure != null ? structure.copy() : null, Collections.EMPTY_LIST);
+        for (Entry<String, LittleGroup> extension : children.extensionEntries())
+            group.children.addExtension(extension.getKey(), extension.getValue().copy());
+        group.addAll(grid, new FunctionIterator<>(this, x -> x.copy()));
+        return group;
+    }
+    
+    public LittleGroup copyExceptStructure(CompoundTag nbt) {
+        List<LittleGroup> newChildren = new ArrayList<>();
+        for (LittleGroup group : children.children())
+            newChildren.add(group.copy());
+        LittleGroup group = new LittleGroup(nbt, newChildren);
         for (Entry<String, LittleGroup> extension : children.extensionEntries())
             group.children.addExtension(extension.getKey(), extension.getValue().copy());
         group.addAll(grid, new FunctionIterator<>(this, x -> x.copy()));
@@ -766,20 +791,75 @@ public class LittleGroup implements Bunch<LittleTile>, IGridBased {
         return getVolumes().equals(previews.getVolumes());
     }
     
-    public void include(List<LittleBox> cutter) {
-        if (!hasStructure())
-            content.include(grid, cutter);
-        
+    protected boolean inside(List<LittleBox> boxes) {
+        for (LittleTile tile : content)
+            if (!tile.insideOf(boxes))
+                return false;
+            
         for (LittleGroup child : children.all())
-            child.include(cutter);
+            if (!child.inside(boxes))
+                return false;
+        return true;
     }
     
-    public void exclude(List<LittleBox> cutter) {
-        if (!hasStructure())
-            content.exclude(grid, cutter);
+    @Nullable
+    public LittleGroup copyInclude(List<LittleBox> cutter) {
+        if (hasStructure()) {
+            if (!inside(cutter))
+                return null; // If not everything is included the entire group is skipped
+            return copy();
+        }
         
+        List<LittleGroup> children = new ArrayList<>(); // only children matter, because extension would require it to be a structure
+        
+        for (LittleGroup child : this.children.all()) {
+            var c = child.copyInclude(cutter);
+            if (c != null)
+                children.add(c);
+        }
+        
+        var content = this.content.copy();
+        content.include(grid, cutter);
+        
+        if (content.isEmpty() && children.isEmpty())
+            return null;
+        return new LittleGroup(structure, grid, content, children);
+        
+    }
+    
+    protected boolean intersect(List<LittleBox> boxes) {
+        for (LittleTile tile : content)
+            if (tile.intersectsWith(boxes))
+                return true;
+            
         for (LittleGroup child : children.all())
-            child.exclude(cutter);
+            if (!child.intersect(boxes))
+                return true;
+        return false;
+    }
+    
+    @Nullable
+    public LittleGroup copyExclude(List<LittleBox> cutter) {
+        if (hasStructure()) {
+            if (intersect(cutter))
+                return null; // If something is excluded the entire group is skipped
+            return copy();
+        }
+        
+        List<LittleGroup> children = new ArrayList<>(); // only children matter, because extension would require it to be a structure
+        
+        for (LittleGroup child : this.children.all()) {
+            var c = child.copyExclude(cutter);
+            if (c != null)
+                children.add(c);
+        }
+        
+        var content = this.content.copy();
+        content.exclude(grid, cutter);
+        
+        if (content.isEmpty() && children.isEmpty())
+            return null;
+        return new LittleGroup(structure, grid, content, children);
     }
     
 }

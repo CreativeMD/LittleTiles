@@ -700,6 +700,33 @@ public class LittleBox {
             this.maxY) && bb.maxZ > grid.toVanillaGrid(this.minZ) && bb.minZ < grid.toVanillaGrid(this.maxZ);
     }
     
+    public boolean inside(Iterable<LittleBox> others) {
+        boolean[][][] filled = new boolean[maxX - minX][maxY - minY][maxZ - minZ];
+        int count = (maxX - minX) * (maxY - minY) * (maxZ - minZ);
+        int found = 0;
+        for (LittleBox box : others) {
+            if (minX >= box.minX && maxX <= box.maxX && minY >= box.minY && maxY <= box.maxY && minZ >= box.minZ && maxZ <= box.maxZ)
+                return true;
+            
+            int minX = Math.max(this.minX, box.minX);
+            int maxX = Math.min(this.maxX, box.maxX);
+            int minY = Math.max(this.minY, box.minY);
+            int maxY = Math.min(this.maxY, box.maxY);
+            int minZ = Math.max(this.minZ, box.minZ);
+            int maxZ = Math.min(this.maxZ, box.maxZ);
+            for (int x = minX; x < maxX; x++)
+                for (int y = minY; y < maxY; y++)
+                    for (int z = minZ; z < maxZ; z++)
+                        if (!filled[x - this.minX][y - this.minY][z - this.minZ]) {
+                            filled[x - this.minX][y - this.minY][z - this.minZ] = true;
+                            found++;
+                            if (found >= count)
+                                return true;
+                        }
+        }
+        return false;
+    }
+    
     public boolean containsBox(LittleBox box) {
         return this.minX <= box.minX && this.maxX >= box.maxX && this.minY <= box.minY && this.maxY >= box.maxY && this.minZ <= box.minZ && this.maxZ >= box.maxZ;
     }

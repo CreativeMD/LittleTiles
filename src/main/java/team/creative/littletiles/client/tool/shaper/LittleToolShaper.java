@@ -326,7 +326,7 @@ public class LittleToolShaper extends LittleTool {
     }
     
     @Override
-    public List<LittleMeasurement> measurements() {
+    public List<LittleMeasurement> measurements(PreviewRenderer renderer) {
         var selection = builtSelection;
         return Arrays.asList(new LittleMeasurementSimpleBox(new LittleBoxLevel(context, selection.pos, selection.getOverallBox(), selection.grid)));
     }

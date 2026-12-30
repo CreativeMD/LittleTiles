@@ -265,7 +265,7 @@ public class LittleToolPlacer extends LittleTool {
     
     protected void processTransform(Player player, KeyMapping key, ItemStack stack) {
         PlacerMatrixPacket packet = new PlacerMatrixPacket(LittleTilesClient.fromKeybind(player, key));
-        packet.executeClient(player);
+        packet.execute(player);
         LittleTiles.NETWORK.sendToServer(packet);
         removeCache();
     }
@@ -488,7 +488,7 @@ public class LittleToolPlacer extends LittleTool {
     }
     
     @Override
-    public List<LittleMeasurement> measurements() {
+    public List<LittleMeasurement> measurements(PreviewRenderer renderer) {
         if (!built)
             return null;
         var absoluteBox = new LittleBoxAbsolute(placedPosition.getPos(), builtBox.getBox().copy(), builtBox.getGrid());

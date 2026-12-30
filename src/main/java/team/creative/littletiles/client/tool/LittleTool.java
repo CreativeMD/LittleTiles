@@ -153,7 +153,7 @@ public abstract class LittleTool {
         return null;
     }
     
-    public List<LittleMeasurement> measurements() {
+    public List<LittleMeasurement> measurements(PreviewRenderer renderer) {
         return null;
     }
     

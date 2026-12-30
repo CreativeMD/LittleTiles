@@ -91,7 +91,7 @@ public class Placement {
         if (preview instanceof PlacementPreviewAdd a)
             this.origin = createPlaceAddStructure(a);
         else
-            this.origin = createStructureTree(null, preview.previews, null);
+            this.origin = createStructureTree(null, preview.getGroup(), null);
         
         this.blockOffset = preview.position.getPos();
         this.insideBlockOffset = preview.position.getMin().getVec();
@@ -100,7 +100,7 @@ public class Placement {
         this.removedTiles = new LittleGroupAbsolute(blockOffset);
         this.unplaceableTiles = new LittleGroup();
         
-        preview.position.forceSameGrid(preview.previews);
+        preview.position.forceSameGrid(preview.getGroup());
         
         createPreviews(origin, insideBlockOffset);
         
@@ -184,14 +184,14 @@ public class Placement {
                 var player = source.asPlayer();
                 LittlePermissionBuild config = LittleTiles.CONFIG.build.get(player);
                 
-                if (LittleTiles.CONFIG.isPlaceLimited(player) && preview.previews.getVolumeIncludingChildren() > config.placeBlockLimit.value) {
+                if (LittleTiles.CONFIG.isPlaceLimited(player) && preview.getGroup().getVolumeIncludingChildren() > config.placeBlockLimit.value) {
                     for (BlockPos pos : blocks.keySet())
                         LittleAction.sendBlockResetToClient(level, source, pos);
                     throw new NotAllowedToPlaceException(config);
                 }
                 
                 if (LittleTiles.CONFIG.isTransparencyRestricted(player))
-                    for (LittleTile tile : preview.previews.allTiles()) {
+                    for (LittleTile tile : preview.getGroup().allTiles()) {
                         try {
                             LittleAction.isAllowedToPlacePreview(player, tile);
                         } catch (LittleActionException e) {
@@ -317,14 +317,14 @@ public class Placement {
     public PlacementBlock getOrCreateBlock(BlockPos pos) {
         PlacementBlock block = blocks.get(pos);
         if (block == null) {
-            block = new PlacementBlock(pos, preview.previews.getGrid());
+            block = new PlacementBlock(pos, preview.getGroup().getGrid());
             blocks.put(pos, block);
         }
         return block;
     }
     
     private PlacementStructurePreview createPlaceAddStructure(PlacementPreviewAdd preview) throws LittleActionException {
-        return new PlacementStructurePreview(preview.previews, preview.parent);
+        return new PlacementStructurePreview(preview.getGroup(), preview.parent);
     }
     
     private PlacementStructurePreview createStructureTree(PlacementStructurePreview parent, LittleGroup previews, String extension) {
@@ -341,7 +341,7 @@ public class Placement {
     
     private void createPreviews(PlacementStructurePreview current, LittleVec inBlockOffset) {
         if (current.previews != null) {
-            LittleBlockCollection collection = new LittleBlockCollection(blockOffset, preview.previews.getGrid());
+            LittleBlockCollection collection = new LittleBlockCollection(blockOffset, preview.getGroup().getGrid());
             
             collection.add(current.previews, inBlockOffset);
             

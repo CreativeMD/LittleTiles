@@ -67,6 +67,7 @@ import team.creative.littletiles.common.item.ItemLittleMeasureTape;
 import team.creative.littletiles.common.item.ItemLittlePaintBrush;
 import team.creative.littletiles.common.item.ItemLittleSaw;
 import team.creative.littletiles.common.item.ItemLittleScrewdriver;
+import team.creative.littletiles.common.item.ItemLittleSpeedSquare;
 import team.creative.littletiles.common.item.ItemLittleWrench;
 import team.creative.littletiles.common.item.ItemMultiTiles;
 import team.creative.littletiles.common.item.ItemPremadeStructure;
@@ -74,6 +75,7 @@ import team.creative.littletiles.common.item.component.MatrixDataComponent;
 import team.creative.littletiles.common.item.component.MeasurementTypeComponent;
 import team.creative.littletiles.common.item.component.MeasurementsComponent;
 import team.creative.littletiles.common.item.component.SelectionComponent;
+import team.creative.littletiles.common.item.component.SpeedSquareComponent;
 import team.creative.littletiles.common.item.component.TileFilterComponent;
 import team.creative.littletiles.common.item.component.TransformMode;
 import team.creative.littletiles.common.placement.shape.LittleShapeInstance;
@@ -101,6 +103,7 @@ public class LittleTilesRegistry {
     public static final Holder<Item> GLOVE = ITEMS.register("glove", () -> new ItemLittleGlove());
     public static final Holder<Item> PREMADE = ITEMS.register("premade", () -> new ItemPremadeStructure());
     public static final Holder<Item> MEASURE_TAPE = ITEMS.register("measure_tape", () -> new ItemLittleMeasureTape());
+    public static final Holder<Item> SPEED_SQUARE = ITEMS.register("speed_square", () -> new ItemLittleSpeedSquare());
     
     public static final Holder<Item> BLOCK_INGREDIENT = ITEMS.register("blockingredient", () -> new ItemBlockIngredient());
     
@@ -146,6 +149,8 @@ public class LittleTilesRegistry {
         x -> DataComponentType.<MeasurementTypeComponent>builder().persistent(MeasurementTypeComponent.CODEC).networkSynchronized(MeasurementTypeComponent.STREAM_CODEC).build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TransformMode>> TRANSFORM_MODE = DATA_COMPONENTS.register("transform_mode", x -> DataComponentType
             .<TransformMode>builder().persistent(TransformMode.CODEC).networkSynchronized(TransformMode.STREAM_CODEC).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SpeedSquareComponent>> SPEED_SQUARE_CONFIG = DATA_COMPONENTS.register("speed_square_config",
+        x -> DataComponentType.<SpeedSquareComponent>builder().persistent(SpeedSquareComponent.CODEC).networkSynchronized(SpeedSquareComponent.STREAM_CODEC).build());
     
     // BLOCKS
     
@@ -275,6 +280,7 @@ public class LittleTilesRegistry {
                 output.accept(LittleTilesRegistry.MEASURE_TAPE.value());
                 output.accept(LittleTilesRegistry.SCREWDRIVER.value());
                 output.accept(LittleTilesRegistry.WRENCH.value());
+                output.accept(LittleTilesRegistry.SPEED_SQUARE.value());
                 
                 output.accept(LittleTilesRegistry.SIGNAL_CONVERTER.value());
                 output.accept(LittleTilesRegistry.STORAGE_BLOCK.value());

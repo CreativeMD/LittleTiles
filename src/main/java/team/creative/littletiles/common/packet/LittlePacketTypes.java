@@ -446,7 +446,7 @@ public class LittlePacketTypes {
                 } else
                     buffer.writeBoolean(false);
                 
-                NetworkFieldTypes.write(LittleGroup.class, content.previews, buffer, null);
+                NetworkFieldTypes.write(LittleGroup.class, content.getGroup(), buffer, null);
                 NetworkFieldTypes.write(PlacementMode.class, content.mode, buffer, null);
                 NetworkFieldTypes.write(PlacementPosition.class, content.position, buffer, null);
             }

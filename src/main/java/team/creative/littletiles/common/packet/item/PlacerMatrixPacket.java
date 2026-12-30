@@ -18,9 +18,7 @@ public class PlacerMatrixPacket extends CreativePacket {
     }
     
     @Override
-    public void executeClient(Player player) {
-        execute(player);
-    }
+    public void executeClient(Player player) {}
     
     @Override
     public void execute(Player player) {
@@ -30,8 +28,6 @@ public class PlacerMatrixPacket extends CreativePacket {
     }
     
     @Override
-    public void executeServer(ServerPlayer player) {
-        execute(player);
-    }
+    public void executeServer(ServerPlayer player) {}
     
 }

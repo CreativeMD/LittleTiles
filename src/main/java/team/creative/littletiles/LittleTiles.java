@@ -94,6 +94,7 @@ import team.creative.littletiles.common.packet.entity.LittleVanillaPackets;
 import team.creative.littletiles.common.packet.entity.animation.LittleAnimationBlocksPacket;
 import team.creative.littletiles.common.packet.entity.animation.LittleAnimationInitPacket;
 import team.creative.littletiles.common.packet.entity.level.LittleLevelInitPacket;
+import team.creative.littletiles.common.packet.item.ContentShapePlacerPacket;
 import team.creative.littletiles.common.packet.item.MeasurementPacket;
 import team.creative.littletiles.common.packet.item.MeasurementTypePacket;
 import team.creative.littletiles.common.packet.item.PlacerMatrixPacket;
@@ -170,6 +171,7 @@ public class LittleTiles {
         NETWORK.registerType(ChangedColorPacket.class, ChangedColorPacket::new);
         NETWORK.registerType(RequestInventoryResetPacket.class, RequestInventoryResetPacket::new);
         
+        NETWORK.registerType(ContentShapePlacerPacket.class, ContentShapePlacerPacket::new);
         NETWORK.registerType(MeasurementPacket.class, MeasurementPacket::new);
         NETWORK.registerType(MeasurementTypePacket.class, MeasurementTypePacket::new);
         NETWORK.registerType(PlacerMatrixPacket.class, PlacerMatrixPacket::new);

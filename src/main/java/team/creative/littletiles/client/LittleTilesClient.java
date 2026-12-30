@@ -244,6 +244,10 @@ public class LittleTilesClient {
             return layer;
         }, LittleTilesRegistry.BLUEPRINT.value());
         
+        MC.getItemColors().register((stack, layer) -> {
+            return stack.getOrDefault(LittleTilesRegistry.COLOR, ColorUtils.WHITE);
+        }, LittleTilesRegistry.SPEED_SQUARE.value());
+        
         // overlay.add(new OverlayControl(new GuiAxisIndicatorControl("axis"), OverlayPositionType.CENTER).setShouldRender(() -> PreviewRenderer.marked != null));
         NeoForge.EVENT_BUS.register(new LittleClientEventHandler());
         

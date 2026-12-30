@@ -88,6 +88,18 @@ public class PlacementPosition implements IGridBased {
         return box.getMinPosZ();
     }
     
+    public double getMaxPosX() {
+        return box.getMaxPosX();
+    }
+    
+    public double getMaxPosY() {
+        return box.getMaxPosY();
+    }
+    
+    public double getMaxPosZ() {
+        return box.getMaxPosZ();
+    }
+    
     public LittleVec getRelative(BlockPos pos) {
         LittleVec newVec = new LittleVec(getGrid(), box.pos.subtract(pos));
         newVec.add(box.box.getMinVec());

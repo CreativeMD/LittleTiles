@@ -147,6 +147,30 @@ public class LittleGrid {
         return LittleGrid.overallDefault();
     }
     
+    public static int convert(int value, LittleGrid from, LittleGrid to) {
+        if (from.count > to.count)
+            return value / (from.count / to.count);
+        return value * (to.count / from.count);
+    }
+    
+    public static long convert(long value, LittleGrid from, LittleGrid to) {
+        if (from.count > to.count)
+            return value / (from.count / to.count);
+        return value * (to.count / from.count);
+    }
+    
+    public static float convert(float value, LittleGrid from, LittleGrid to) {
+        if (from.count > to.count)
+            return value / (from.count / to.count);
+        return value * (to.count / from.count);
+    }
+    
+    public static double convert(double value, LittleGrid from, LittleGrid to) {
+        if (from.count > to.count)
+            return value / (from.count / to.count);
+        return value * (to.count / from.count);
+    }
+    
     public final int count;
     public final long count2d;
     public final long count3d;

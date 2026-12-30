@@ -52,7 +52,7 @@ public class PlacementPreview {
         return new PlacementPreview(level, previews, mode, position);
     }
     
-    public final LittleGroup previews;
+    protected LittleGroup group;
     public final PlacementMode mode;
     public final PlacementPosition position;
     public final UUID levelUUID;
@@ -61,25 +61,29 @@ public class PlacementPreview {
         this(level instanceof ISubLevel sub ? sub.getHolder().getUUID() : null, previews, mode, position);
     }
     
-    PlacementPreview(UUID levelUUID, LittleGroup previews, PlacementMode mode, PlacementPosition position) {
+    PlacementPreview(UUID levelUUID, LittleGroup group, PlacementMode mode, PlacementPosition position) {
         this.levelUUID = levelUUID;
-        this.previews = previews;
-        if (previews.hasStructureIncludeChildren() && !mode.canPlaceStructures())
+        this.group = group;
+        if (group.hasStructureIncludeChildren() && !mode.canPlaceStructures())
             mode = PlacementMode.getStructureDefault();
         this.mode = mode;
         this.position = position;
     }
     
-    PlacementPreview(Level level, LittleGroupAbsolute previews, PlacementMode mode, Facing facing) {
-        this(level instanceof ISubLevel sub ? sub.getHolder().getUUID() : null, previews, mode, facing);
+    PlacementPreview(Level level, LittleGroupAbsolute group, PlacementMode mode, Facing facing) {
+        this(level instanceof ISubLevel sub ? sub.getHolder().getUUID() : null, group, mode, facing);
     }
     
-    PlacementPreview(UUID levelUUID, LittleGroupAbsolute previews, PlacementMode mode, Facing facing) {
+    PlacementPreview(UUID levelUUID, LittleGroupAbsolute group, PlacementMode mode, Facing facing) {
         this.levelUUID = levelUUID;
-        this.previews = previews.group;
+        this.group = group.group;
         
         this.mode = check(mode);
-        this.position = new PlacementPosition(previews.pos, new LittleVecGrid(), facing);
+        this.position = new PlacementPosition(group.pos, new LittleVecGrid(), facing);
+    }
+    
+    public LittleGroup getGroup() {
+        return group;
     }
     
     public void validate() throws LittleActionException {}
@@ -96,38 +100,38 @@ public class PlacementPreview {
     }
     
     protected PlacementMode check(PlacementMode mode) {
-        if (this.previews.hasStructureIncludeChildren() && !mode.canPlaceStructures())
+        if (this.group.hasStructureIncludeChildren() && !mode.canPlaceStructures())
             return PlacementMode.getStructureDefault();
         return mode;
     }
     
     public Set<BlockPos> getPositions() {
-        return previews.getPositions(position.getPos());
+        return group.getPositions(position.getPos());
     }
     
     public PlacementPreview copy() {
-        return new PlacementPreview(levelUUID, previews.copy(), mode, position.copy());
+        return new PlacementPreview(levelUUID, group.copy(), mode, position.copy());
     }
     
     public void include(LittleBoxes boxes) {
         boxes.sameGrids(() -> {
             var cutter = boxes.copyWithOrigin(position.box);
-            previews.include(cutter);
-        }, previews, position);
+            group = group.copyInclude(cutter);
+        }, group, position);
     }
     
     public void exclude(LittleBoxes boxes) {
         boxes.sameGrids(() -> {
             var cutter = boxes.copyWithOrigin(position.box);
-            previews.exclude(cutter);
-        }, previews, position);
+            group = group.copyExclude(cutter);
+        }, group, position);
     }
     
     public void mirror(Axis axis, LittleBoxAbsolute box) {
-        previews.sameGrid(box, () -> previews.transform(axis.getMatrix(), box.getDoubledCenter(position.getPos())));
+        group.sameGrid(box, () -> group.transform(axis.getMatrix(), box.getDoubledCenter(position.getPos())));
     }
     
     public LittleIngredients getBeforePlaceIngredients(HolderLookup.Provider provider) {
-        return mode.getBeforePlaceIngredients(provider, previews);
+        return mode.getBeforePlaceIngredients(provider, group);
     }
 }

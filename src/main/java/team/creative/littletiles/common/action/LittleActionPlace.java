@@ -104,7 +104,7 @@ public class LittleActionPlace extends LittleAction<Boolean> {
             result = placement.place();
             
             if (result != null) {
-                drainIngredientsAfterPlacing(source, inventory, result, preview.previews);
+                drainIngredientsAfterPlacing(source, inventory, result, preview.getGroup());
                 
                 if (!level.isClientSide) {
                     checkAndGive(source, inventory, getIngredients(source.getActionRegistry(), placement.unplaceableTiles));
@@ -135,7 +135,7 @@ public class LittleActionPlace extends LittleAction<Boolean> {
             if (!iTile.containsIngredients(stack))
                 canTake(source, inventory, preview.getBeforePlaceIngredients(source.getActionRegistry()));
             
-        isAllowedToUse(source, preview.previews);
+        isAllowedToUse(source, preview.getGroup());
         isAllowedToUse(source, preview.position);
         
         Placement placement = new Placement(source, preview).setStack(toPlace);
@@ -149,7 +149,7 @@ public class LittleActionPlace extends LittleAction<Boolean> {
                     stack.shrink(1);
                     checkAndGive(source, inventory, getIngredients(source.getActionRegistry(), placement.unplaceableTiles));
                 } else {
-                    LittleIngredients ingredients = LittleIngredient.extractStructureOnly(source.getActionRegistry(), preview.previews);
+                    LittleIngredients ingredients = LittleIngredient.extractStructureOnly(source.getActionRegistry(), preview.getGroup());
                     ingredients.add(result.ingredients.copy());
                     take(source, inventory, ingredients);
                 }
@@ -165,11 +165,11 @@ public class LittleActionPlace extends LittleAction<Boolean> {
         if (action != PlaceAction.PREMADE)
             return canTake(source, inventory, preview.getBeforePlaceIngredients(source.getActionRegistry()));
         
-        LittlePremadePreview entry = LittlePremadeRegistry.getPreview(preview.previews.getStructureId());
+        LittlePremadePreview entry = LittlePremadeRegistry.getPreview(preview.getGroup().getStructureId());
         
         try {
             inventory.startSimulation();
-            return take(source, inventory, entry.stack) && entry.arePreviewsEqual(preview.previews);
+            return take(source, inventory, entry.stack) && entry.arePreviewsEqual(preview.getGroup());
         } finally {
             inventory.stopSimulation();
         }

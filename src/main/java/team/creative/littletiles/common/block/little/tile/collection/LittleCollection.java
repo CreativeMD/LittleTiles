@@ -316,4 +316,10 @@ public class LittleCollection implements Iterable<LittleTile> {
         }
     }
     
+    public LittleCollection copy() {
+        LittleCollection copy = new LittleCollection();
+        for (LittleTile tile : this)
+            copy.add(tile.copy());
+        return copy;
+    }
 }

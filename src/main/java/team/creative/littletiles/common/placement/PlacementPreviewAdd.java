@@ -14,17 +14,17 @@ public class PlacementPreviewAdd extends PlacementPreview {
     
     public final StructureLocation parent;
     
-    public PlacementPreviewAdd(StructureLocation location, Level level, LittleGroup previews, PlacementMode mode, PlacementPosition position) {
-        this(location, level instanceof ISubLevel sub ? sub.getHolder().getUUID() : null, previews, mode, position);
+    public PlacementPreviewAdd(StructureLocation location, Level level, LittleGroup group, PlacementMode mode, PlacementPosition position) {
+        this(location, level instanceof ISubLevel sub ? sub.getHolder().getUUID() : null, group, mode, position);
     }
     
-    public PlacementPreviewAdd(StructureLocation location, UUID levelUUID, LittleGroup previews, PlacementMode mode, PlacementPosition position) {
-        super(levelUUID, previews, mode, position);
+    public PlacementPreviewAdd(StructureLocation location, UUID levelUUID, LittleGroup group, PlacementMode mode, PlacementPosition position) {
+        super(levelUUID, group, mode, position);
         this.parent = location;
     }
     
-    public PlacementPreviewAdd(StructureLocation location, Level level, LittleGroupAbsolute previews, PlacementMode mode) {
-        super(level instanceof ISubLevel sub ? sub.getHolder().getUUID() : null, previews, mode, null);
+    public PlacementPreviewAdd(StructureLocation location, Level level, LittleGroupAbsolute group, PlacementMode mode) {
+        super(level instanceof ISubLevel sub ? sub.getHolder().getUUID() : null, group, mode, null);
         this.parent = location;
     }
     
@@ -35,7 +35,7 @@ public class PlacementPreviewAdd extends PlacementPreview {
     
     @Override
     public void validate() throws LittleActionException {
-        if (previews.hasChildren())
+        if (group.hasChildren())
             throw new PlaceAddChildrenDetected();
     }
     

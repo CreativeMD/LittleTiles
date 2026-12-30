@@ -362,6 +362,13 @@ public final class LittleTile extends LittleElement implements Iterable<LittleBo
         return false;
     }
     
+    public boolean insideOf(Iterable<LittleBox> boxes) {
+        for (LittleBox box : this.boxes)
+            if (!box.inside(boxes))
+                return false;
+        return true;
+    }
+    
     public void cutOut(LittleGrid grid, List<LittleBox> cutter, List<LittleBox> cutout, @Nullable LittleBoxReturnedVolume volume) {
         List<LittleBox> result = null;
         for (LittleBox box : boxes) {

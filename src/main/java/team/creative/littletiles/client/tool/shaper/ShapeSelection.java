@@ -11,6 +11,8 @@ import team.creative.creativecore.common.util.math.base.Axis;
 import team.creative.littletiles.client.tool.mode.BuildingModeFeatures;
 import team.creative.littletiles.common.grid.LittleGrid;
 import team.creative.littletiles.common.math.box.LittleBox;
+import team.creative.littletiles.common.math.box.collection.LittleBoxes;
+import team.creative.littletiles.common.math.box.collection.LittleBoxesSimple;
 import team.creative.littletiles.common.math.vec.LittleVec;
 
 public class ShapeSelection implements Iterable<ShapePosition> {
@@ -82,6 +84,12 @@ public class ShapeSelection implements Iterable<ShapePosition> {
     
     public ShapePosition get(int index) {
         return positions.get(index);
+    }
+    
+    public LittleBoxes buildBoxes() {
+        var boxes = new LittleBoxesSimple(pos, grid);
+        boxes.add(overallBox);
+        return boxes;
     }
     
 }

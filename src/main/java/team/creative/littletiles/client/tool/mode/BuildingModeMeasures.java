@@ -78,7 +78,7 @@ public class BuildingModeMeasures extends BuildingModeToggle implements Building
         if (result != null)
             result.render(renderer, cam);
         
-        toolMeasurements = renderer.manager.tool().measurements();
+        toolMeasurements = renderer.manager.tool().measurements(renderer);
         if (toolMeasurements != null) {
             var result = RenderMeasurementResults.of(renderer, toolMeasurements);
             if (result != null)

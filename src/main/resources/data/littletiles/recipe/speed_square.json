@@ -1,0 +1,20 @@
+{
+    "result": {
+        "id": "littletiles:speed_square"
+    },
+    "category": "equipment",
+    "pattern": [
+        "L  ",
+        "LL ",
+        "BLL"
+    ],
+    "type": "minecraft:crafting_shaped",
+    "key": {
+        "L": {
+            "tag": "minecraft:planks"
+        },
+        "B": {
+            "item": "littletiles:blueprint"
+        }
+    }
+}
