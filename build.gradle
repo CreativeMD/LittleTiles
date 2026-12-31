@@ -2,7 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'com.modrinth.minotaur' version '2.+'
-    id 'net.neoforged.gradle.userdev' version '7.0.+'
+    id 'net.neoforged.moddev' version '2.0.+'
 }
 
 repositories {
@@ -61,22 +61,30 @@ sourceSets.main.runtimeClasspath += sourceSets.api.output
 
 project.evaluationDependsOn(":CreativeCore")
 
-runs {  
-    configureEach {
-        workingDirectory project.file('run')
-        systemProperty 'forge.logging.console.level', 'debug'
+neoForge {
+    version = "${forge_version}"
+    validateAccessTransformers = true
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
     }
-    
-    client {
-    }
-    
-    server {
+
+    mods {
+        LittleTiles {
+            sourceSet sourceSets.main
+        }
+        CreativeCore {
+            sourceSet project(':CreativeCore').sourceSets.main
+        }
     }
 }
 
 dependencies {
-    implementation "net.neoforged:neoforge:${forge_version}"
-    
     implementation project(':CreativeCore')
     
     implementation("net.caffeinemc:sodium-neoforge-mod:0.8.13+mc1.21.1")
