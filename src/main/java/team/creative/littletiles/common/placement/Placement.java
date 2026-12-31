@@ -22,6 +22,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.EmptyLevelChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -253,13 +255,14 @@ public class Placement {
             }
         }
         
+        for (PlacementStructurePreview preview : structures)
+            if (preview.isStructure() && preview.getStructure() == null)
+                throw new LittleActionException("Missing mainblock of structure. Placed " + result.placedPreviews.size() + " tile(s).");
+        
         origin.place();
         
-        if (origin.isStructure()) {
-            if (origin.getStructure() == null)
-                throw new LittleActionException("Missing missing mainblock of structure. Placed " + result.placedPreviews.size() + " tile(s).");
+        if (origin.isStructure())
             notifyStructurePlaced();
-        }
         
         constructStructureRelations();
         
@@ -421,6 +424,13 @@ public class Placement {
         public boolean canPlace() throws LittleActionException {
             if (!needsCollisionTest())
                 return true;
+            
+            if (level.isOutsideBuildHeight(pos))
+                return false;
+            
+            LevelChunk chunk = level.getChunkAt(pos);
+            if (chunk == null || chunk instanceof EmptyLevelChunk)
+                return false;
             
             if (!ignoreWorldBoundaries && (pos.getY() < 0 || pos.getY() >= 256))
                 return false;
@@ -665,11 +675,15 @@ public class Placement {
         }
         
         public void place() throws LittleActionException {
-            if (isStructure())
+            if (isStructure()) {
+                LittleStructure structure = getStructure();
+                if (structure == null)
+                    throw new LittleActionException("Missing mainblock of structure.");
                 for (LittlePlaceBox box : previews.getSpecialBoxes()) {
                     box.add(insideBlockOffset);
-                    box.place(Placement.this, previews.getGrid(), blockOffset, getStructure());
+                    box.place(Placement.this, previews.getGrid(), blockOffset, structure);
                 }
+            }
             
             for (PlacementStructurePreview preview : children)
                 preview.place();

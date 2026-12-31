@@ -136,7 +136,7 @@ public abstract class LittleStateStructure<T extends AnimationState> extends Lit
     
     @Override
     public boolean queuedTick() {
-        if (mainBlock.isRemoved())
+        if (!isStillAvailable())
             return false;
         
         if (changeToBlockForm) {

@@ -599,7 +599,7 @@ public abstract class LittleStructure implements ISignalSchedulable, ILevelPosit
     // ================Animation================
     
     public boolean isAnimated() {
-        return getStructureLevel() instanceof LittleSubLevel sub && sub.getHolder() instanceof LittleAnimationEntity entity && entity.is(this);
+        return getStructureLevel() instanceof LittleSubLevel sub && sub.getHolder() instanceof LittleAnimationEntity entity && !entity.isRemoved() && entity.is(this);
     }
     
     public LittleAnimationEntity getAnimationEntity() {
@@ -675,7 +675,7 @@ public abstract class LittleStructure implements ISignalSchedulable, ILevelPosit
     }
     
     public void changeToBlockForm() throws LittleActionException {
-        if (!isAnimated())
+        if (!isAnimated() || !isStillAvailable())
             return;
         
         checkConnections();
@@ -831,7 +831,19 @@ public abstract class LittleStructure implements ISignalSchedulable, ILevelPosit
     
     @Override
     public boolean isStillAvailable() {
-        return !mainBlock.isRemoved();
+        if (mainBlock == null || mainBlock.isRemoved())
+            return false;
+        BETiles be = mainBlock.getBE();
+        if (be == null || be.isRemoved() || be.unloaded())
+            return false;
+        Level level = mainBlock.getLevel();
+        while (level instanceof LittleSubLevel sub) {
+            Entity holder = sub.getHolder();
+            if (holder == null || holder.isRemoved())
+                return false;
+            level = sub.getParent();
+        }
+        return level != null;
     }
     
     public void markDirty() {

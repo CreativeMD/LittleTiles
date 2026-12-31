@@ -33,6 +33,10 @@ public class LittleAnimationChunkCache extends ChunkSource {
         return chunks.values();
     }
     
+    public void clear() {
+        chunks.clear();
+    }
+    
     @Override
     @Nullable
     public LevelChunk getChunk(int x, int z, ChunkStatus status, boolean create) {
