@@ -82,6 +82,7 @@ public class LittleAnimationLevel extends Level implements LittleSubLevel, Itera
     private HashSet<BlockPos> trackedChanges;
     @OnlyIn(Dist.CLIENT)
     private BlockStatePredictionHandler blockStatePredictionHandler;
+    private boolean unloaded = false;
     
     public LittleAnimationLevel(Level level) {
         super((WritableLevelData) level.getLevelData(), level.dimension(), level.registryAccess(), level.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE)
@@ -241,7 +242,16 @@ public class LittleAnimationLevel extends Level implements LittleSubLevel, Itera
     
     @Override
     public void unload() {
+        if (unloaded)
+            return;
+        unloaded = true;
         entities.removeAll();
+        List<LevelChunk> loadedChunks = new ArrayList<>();
+        for (LevelChunk chunk : chunks())
+            loadedChunks.add(chunk);
+        chunks.clear();
+        for (LevelChunk chunk : loadedChunks)
+            unload(chunk);
         if (isClientSide && renderManager != null)
             renderManager.unload();
     }

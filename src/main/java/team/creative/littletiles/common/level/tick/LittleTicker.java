@@ -142,7 +142,7 @@ public class LittleTicker extends LevelHandler implements Iterable<LittleTickTic
             if (!tickingStructures.isEmpty()) {
                 for (Iterator<LittleStructure> iterator = tickingStructures.iterator(); iterator.hasNext();) {
                     LittleStructure structure = iterator.next();
-                    if (!structure.queuedTick()) {
+                    if (!structure.isStillAvailable() || !structure.queuedTick()) {
                         structure.clearNextTick();
                         iterator.remove();
                     }
@@ -156,7 +156,7 @@ public class LittleTicker extends LevelHandler implements Iterable<LittleTickTic
                 synchronized (updateStructures) {
                     for (Entry<LittleStructure> entry : updateStructures.object2BooleanEntrySet()) {
                         LittleStructure structure = entry.getKey();
-                        if (structure.mainBlock.isRemoved())
+                        if (!structure.isStillAvailable())
                             continue;
                         LittleTiles.NETWORK.sendToClient(structure.generateUpdatePacket(entry.getBooleanValue()), structure.getStructureLevel(), structure.getStructurePos());
                     }
